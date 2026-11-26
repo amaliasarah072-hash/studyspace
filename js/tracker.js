@@ -116,10 +116,66 @@ class TrackerController {
       this.chartInstance.destroy();
     }
 
+    const data = window.store.userData || {};
+    const timerHistory = data.timerHistory || [];
+    const tasks = data.tasks || [];
+
+    // Calculate current week bounds (Monday to Sunday)
+    const now = new Date();
+    const currentDay = now.getDay(); // 0 is Sunday, 1 is Monday...
+    const mondayOffset = (currentDay + 6) % 7; // Monday = 0, Tuesday = 1, ... Sunday = 6
+    const monday = new Date(now);
+    monday.setDate(now.getDate() - mondayOffset);
+    monday.setHours(0, 0, 0, 0);
+
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    sunday.setHours(23, 59, 59, 999);
+
     const days = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
-    // Estimated weekly minutes distributed
-    const studyMinutes = [45, 60, 25, 50, 75, 40, 60];
-    const tasksDone = [2, 3, 1, 2, 4, 1, 3];
+    const studyMinutes = [0, 0, 0, 0, 0, 0, 0];
+    const tasksDone = [0, 0, 0, 0, 0, 0, 0];
+    let totalWeeklySessions = 0;
+
+    // 1. Process REAL Timer Sessions from user data
+    timerHistory.forEach(session => {
+      if (!session.timestamp) return;
+      const sessionDate = new Date(session.timestamp);
+      if (sessionDate >= monday && sessionDate <= sunday) {
+        const dayIdx = (sessionDate.getDay() + 6) % 7;
+        const mins = parseInt(session.durationMin, 10) || 0;
+        studyMinutes[dayIdx] += mins;
+        totalWeeklySessions++;
+      }
+    });
+
+    // 2. Process REAL Completed Tasks from user data
+    tasks.forEach(t => {
+      if (t.status === 'done' && t.completedAt) {
+        const taskDate = new Date(t.completedAt);
+        if (taskDate >= monday && taskDate <= sunday) {
+          const dayIdx = (taskDate.getDay() + 6) % 7;
+          tasksDone[dayIdx] += 1;
+        }
+      }
+    });
+
+    const totalMinutes = studyMinutes.reduce((a, b) => a + b, 0);
+    const totalTasksDone = tasksDone.reduce((a, b) => a + b, 0);
+    const avgMinutesPerDay = Math.round(totalMinutes / 7);
+
+    // Update real summary metric cards in the DOM
+    const badgeEl = document.getElementById('tracker-chart-summary-badge');
+    const minEl = document.getElementById('stat-weekly-minutes');
+    const taskEl = document.getElementById('stat-weekly-tasks');
+    const sessEl = document.getElementById('stat-weekly-sessions');
+    const avgEl = document.getElementById('stat-weekly-average');
+
+    if (badgeEl) badgeEl.textContent = `${totalMinutes} Menit Belajar Minggu Ini`;
+    if (minEl) minEl.textContent = `${totalMinutes} Menit`;
+    if (taskEl) taskEl.textContent = `${totalTasksDone} Tugas`;
+    if (sessEl) sessEl.textContent = `${totalWeeklySessions} Sesi`;
+    if (avgEl) avgEl.textContent = `${avgMinutesPerDay} Mnt/Hari`;
 
     const ctx = canvas.getContext('2d');
     this.chartInstance = new window.Chart(ctx, {
@@ -128,15 +184,15 @@ class TrackerController {
         labels: days,
         datasets: [
           {
-            label: 'Menit Belajar (Fokus)',
+            label: 'Menit Belajar Riil (Fokus)',
             data: studyMinutes,
             backgroundColor: '#B8A7E0',
             borderRadius: 8,
             borderSkipped: false
           },
           {
-            label: 'Tugas Selesai',
-            data: tasksDone.map(n => n * 15), // scale for visible pairing
+            label: 'Tugas Selesai Riil',
+            data: tasksDone,
             backgroundColor: '#A3B899',
             borderRadius: 8,
             borderSkipped: false
@@ -161,7 +217,7 @@ class TrackerController {
             callbacks: {
               label: function(context) {
                 if (context.datasetIndex === 1) {
-                  return `Tugas Selesai: ${Math.round(context.raw / 15)} tugas`;
+                  return `Tugas Selesai: ${context.raw} tugas`;
                 }
                 return `Fokus: ${context.raw} menit`;
               }
@@ -171,11 +227,12 @@ class TrackerController {
         scales: {
           y: {
             beginAtZero: true,
+            ticks: {
+              stepSize: 1,
+              font: { family: 'Plus Jakarta Sans', size: 10 }
+            },
             grid: {
               color: '#F0ECE4'
-            },
-            ticks: {
-              font: { family: 'Plus Jakarta Sans', size: 10 }
             }
           },
           x: {

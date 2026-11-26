@@ -164,6 +164,10 @@ class SettingsController {
     }
   }
 
+  resetProfileAndReRegister() {
+    window.authController.resetAllAccounts();
+  }
+
   resetAllAccountsAndLogout() {
     window.authController.resetAllAccounts();
   }

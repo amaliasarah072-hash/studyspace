@@ -374,7 +374,7 @@ class App {
         this.tempAvatarConfig.hairStyle = 'short';
         this.tempAvatarConfig.outfit = 'hoodie_m';
       } else {
-        this.tempAvatarConfig.hairStyle = 'hijab';
+        this.tempAvatarConfig.hairStyle = 'bob';
         this.tempAvatarConfig.outfit = 'cardigan';
       }
     }
@@ -475,15 +475,15 @@ class App {
         </div>
       </div>
 
-      <!-- 2. GAYA RAMBUT & HIJAB -->
+      <!-- 2. GAYA RAMBUT -->
       <div class="mb-5 p-4 rounded-2xl bg-cream-50/60 border border-cream-200">
         <div class="flex items-center justify-between mb-2.5">
           <label class="block text-xs font-bold text-main uppercase tracking-wider flex items-center gap-2">
             <span>🌸</span>
-            <span>${isFemale ? 'Model Rambut & Hijab' : 'Model Rambut Pelajar'}</span>
+            <span>Model Rambut Pelajar</span>
           </label>
           <span class="text-[10px] font-bold text-lavender-700 bg-lavender-100 px-2 py-0.5 rounded-full">
-            ${isFemale && c.hairStyle === 'hijab' ? 'Hijab Terpasang Rapi ✨' : 'Model Rambut'}
+            Gaya Rambut
           </span>
         </div>
 
@@ -504,7 +504,7 @@ class App {
 
         <div class="flex items-center gap-3">
           <span class="text-[11px] font-semibold text-muted">
-            ${isFemale && c.hairStyle === 'hijab' ? 'Warna Hijab:' : 'Warna Rambut:'}
+            Warna Rambut:
           </span>
           <div class="flex gap-2.5">
             ${AVATAR_PRESETS.hairColors.map(hc => `
@@ -676,27 +676,6 @@ class App {
                 c.bag === b.id 
                   ? 'bg-lavender-500 text-white shadow-xs ring-2 ring-lavender-300' 
                   : 'bg-white text-slate-700 hover:bg-slate-100 border border-cream-200'
-              }">
-              ${b.name}
-            </button>
-          `).join('')}
-        </div>
-      </div>
-    `;
-      </div>
-
-      <!-- Bags -->
-      <div class="mb-6">
-        <label class="block text-xs font-bold text-main uppercase tracking-wider mb-2">Tas Belajar</label>
-        <div class="grid grid-cols-3 gap-2">
-          ${AVATAR_PRESETS.bags.map(b => `
-            <button 
-              type="button"
-              onclick="window.app.updateTempAvatar('bag', '${b.id}', '${controlsId}', '${previewId}')"
-              class="py-2 px-2 rounded-xl text-xs font-semibold truncate transition-all text-center ${
-                c.bag === b.id 
-                  ? 'bg-lavender-500 text-white shadow-xs ring-2 ring-lavender-300' 
-                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
               }">
               ${b.name}
             </button>

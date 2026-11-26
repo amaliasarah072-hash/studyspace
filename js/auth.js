@@ -56,7 +56,7 @@ class AuthController {
       {
         elementId: 'user-profile-widget',
         title: 'Avatar & Karaktermu 🌸',
-        text: 'Kustomisasi karakter perempuan/laki-laki, ganti hijab, rambut, busana, dan aksesori belajar kapan saja.'
+        text: 'Kustomisasi karakter perempuan/laki-laki, ganti model rambut, busana, dan aksesori belajar kapan saja.'
       }
     ];
   }

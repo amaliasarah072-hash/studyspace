@@ -1,7 +1,7 @@
 /**
  * STUDYSPACE - Modular SVG Avatar Engine
  * Renders cute customizable student avatars with distinct Female and Male styles:
- * Base Body, Face, Hair/Hijab, Clothes, Glasses, Hats, Headphones, Bags.
+ * Base Body, Face, Hair, Clothes, Glasses, Hats, Headphones, Bags.
  */
 
 const AVATAR_PRESETS = {
@@ -17,8 +17,7 @@ const AVATAR_PRESETS = {
     { id: 'male', name: 'Laki-Laki (Male) 👦' }
   ],
   hairStyles: [
-    // Female Hair & Hijab
-    { id: 'hijab', name: 'Hijab / Jilbab Pelajar', gender: 'female', free: true },
+    // Female Hair
     { id: 'bob', name: 'Classic Bob', gender: 'female', free: true },
     { id: 'ponytail', name: 'High Ponytail', gender: 'female', free: true },
     { id: 'wavy', name: 'Long Wavy Hair', gender: 'female', free: true },
@@ -95,7 +94,7 @@ const AVATAR_PRESETS = {
 const DEFAULT_AVATAR = {
   gender: 'female',
   skinTone: 'fair',
-  hairStyle: 'hijab',
+  hairStyle: 'bob',
   hairColor: 'darkbrown',
   expression: 'smile',
   outfit: 'cardigan',
@@ -109,6 +108,7 @@ const DEFAULT_AVATAR = {
 class AvatarRenderer {
   static renderSVG(config = {}, size = 120) {
     const c = { ...DEFAULT_AVATAR, ...config };
+    if (c.hairStyle === 'hijab') c.hairStyle = 'bob';
     const skin = AVATAR_PRESETS.skinTones.find(s => s.id === c.skinTone) || AVATAR_PRESETS.skinTones[0];
     const hairCol = AVATAR_PRESETS.hairColors.find(h => h.id === c.hairColor) || AVATAR_PRESETS.hairColors[1];
     const outfitCol = AVATAR_PRESETS.outfitColors.find(o => o.id === c.outfitColor) || AVATAR_PRESETS.outfitColors[0];
@@ -130,13 +130,8 @@ class AvatarRenderer {
       <circle cx="100" cy="100" r="95" fill="none" stroke="#EAE2D5" stroke-width="2" />
     `;
 
-    // 1. BACK HAIR / BACK HIJAB
-    if (isFemale && c.hairStyle === 'hijab') {
-      svg += `
-        <!-- Hijab Back Silhouette behind shoulders -->
-        <path d="M46 195 C 44 135, 64 116, 100 116 C 136 116, 156 135, 154 195 Z" fill="${hairCol.hex}" />
-      `;
-    } else if (isFemale) {
+    // 1. BACK HAIR
+    if (isFemale) {
       if (c.hairStyle === 'ponytail') {
         svg += `
           <ellipse cx="148" cy="72" rx="16" ry="28" fill="${hairCol.hex}" transform="rotate(25 148 72)" />
@@ -249,27 +244,7 @@ class AvatarRenderer {
     }
 
     // 5. HEAD & FACE
-    if (isFemale && c.hairStyle === 'hijab') {
-      // Modest Student Hijab - Seamless & perfectly fitted (No poking ears)
-      svg += `
-        <!-- Hijab Back & Sides enclosing head -->
-        <path d="M48 84 C 46 32, 154 32, 152 84 C 152 118, 142 144, 100 144 C 58 144, 48 118, 48 84 Z" fill="${hairCol.hex}" filter="url(#softShadow_${size})" />
-        <!-- Hijab Chest Drape over shoulders -->
-        <path d="M50 195 C 50 140, 68 124, 100 124 C 132 124, 150 140, 150 195 Z" fill="${hairCol.hex}" />
-        <path d="M80 136 Q 96 162 88 195" stroke="#000000" stroke-opacity="0.14" stroke-width="2" fill="none" />
-        <path d="M120 136 Q 104 162 112 195" stroke="#000000" stroke-opacity="0.14" stroke-width="2" fill="none" />
-        <!-- Cute Brooch at Neck Closure -->
-        <circle cx="100" cy="130" r="3.5" fill="#FEE388" stroke="#D99518" stroke-width="1" />
-        <polygon points="100,128 101.5,129.5 103,130 101.5,130.5 100,132 98.5,130.5 97,130 98.5,129.5" fill="#FFFFFF" />
-        <!-- Face Opening Oval -->
-        <ellipse cx="100" cy="85" rx="31" ry="36" fill="${skin.hex}" />
-        <!-- Inner Underscarf (Ciput) Band at Forehead -->
-        <path d="M72 68 Q 100 58 128 68" stroke="#FAF7F2" stroke-width="5" fill="none" stroke-linecap="round" />
-        <!-- Cute Cheek Blushes -->
-        <ellipse cx="78" cy="94" rx="5.5" ry="3.5" fill="#F4ACB7" opacity="0.65" />
-        <ellipse cx="122" cy="94" rx="5.5" ry="3.5" fill="#F4ACB7" opacity="0.65" />
-      `;
-    } else if (isFemale) {
+    if (isFemale) {
       svg += `
         <!-- Female Ears -->
         <ellipse cx="60" cy="85" rx="7.5" ry="10" fill="${skin.hex}" />
@@ -329,10 +304,8 @@ class AvatarRenderer {
     // Tiny cute nose
     svg += `<circle cx="100" cy="87" r="1.5" fill="${skin.shadow}" />`;
 
-    // 7. HAIR LAYER (When not Hijab)
-    if (isFemale && c.hairStyle === 'hijab') {
-      // Hijab is already fully and seamlessly rendered around the face & shoulders in step 5
-    } else if (isFemale) {
+    // 7. HAIR LAYER
+    if (isFemale) {
       // Female Hair options
       if (c.hairStyle === 'bob') {
         svg += `

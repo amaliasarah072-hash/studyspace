@@ -56,7 +56,13 @@ class BrainCornerController {
     this.selectedTower = null;
     this.logicMoves = 0;
 
-    // Global listener for pointerup to end word search drag anywhere
+    // Global listener for pointerup and dragging to support true word search drag
+    window.addEventListener('pointermove', (e) => this.onGridPointerMove(e));
+    window.addEventListener('touchmove', (e) => {
+      if (this.isDragging && e.touches && e.touches[0]) {
+        this.onGridPointerMove(e.touches[0]);
+      }
+    }, { passive: true });
     window.addEventListener('pointerup', () => this.onWordSearchPointerUp());
     window.addEventListener('touchend', () => this.onWordSearchPointerUp());
   }
@@ -300,6 +306,36 @@ class BrainCornerController {
     this.wsSelectedCells = [{ r, c }];
     window.soundEngine.playClick();
     this.updateWordSearchGridHighlight();
+  }
+
+  onGridPointerMove(e) {
+    if (!this.isDragging || !this.dragStart) return;
+
+    // 1. Direct hit on cell via elementFromPoint
+    let target = document.elementFromPoint(e.clientX, e.clientY);
+    let cell = target ? target.closest('.ws-cell') : null;
+
+    if (cell && cell.dataset.row !== undefined && cell.dataset.col !== undefined) {
+      const r = parseInt(cell.dataset.row, 10);
+      const c = parseInt(cell.dataset.col, 10);
+      this.onWordSearchPointerMove(r, c);
+      return;
+    }
+
+    // 2. Geometric fallback if dragging fast or slightly between cells
+    const gridEl = document.getElementById('ws-grid');
+    if (gridEl) {
+      const rect = gridEl.getBoundingClientRect();
+      if (e.clientX >= rect.left && e.clientX <= rect.right && e.clientY >= rect.top && e.clientY <= rect.bottom) {
+        const colWidth = rect.width / this.wsGridSize;
+        const rowHeight = rect.height / this.wsGridSize;
+        const c = Math.floor((e.clientX - rect.left) / colWidth);
+        const r = Math.floor((e.clientY - rect.top) / rowHeight);
+        if (r >= 0 && r < this.wsGridSize && c >= 0 && c < this.wsGridSize) {
+          this.onWordSearchPointerMove(r, c);
+        }
+      }
+    }
   }
 
   onWordSearchPointerMove(r, c) {
@@ -764,14 +800,22 @@ class BrainCornerController {
     const container = document.getElementById('logic-towers-container');
     const movesEl = document.getElementById('logic-moves-count');
 
-    // Update difficulty button active highlights
+    // Update difficulty button active highlights and badge
+    const badgeEl = document.getElementById('logic-diff-badge');
+    const targetEl = document.getElementById('logic-target-moves');
+    const targetMoves = this.logicDifficulty === 'easy' ? 7 : (this.logicDifficulty === 'hard' ? 31 : 15);
+    const badgeLabel = this.logicDifficulty === 'easy' ? 'Mudah (3 Buku)' : (this.logicDifficulty === 'hard' ? 'Sulit (5 Buku)' : 'Sedang (4 Buku)');
+
+    if (badgeEl) badgeEl.textContent = badgeLabel;
+    if (targetEl) targetEl.textContent = `${targetMoves} Langkah`;
+
     ['easy', 'medium', 'hard'].forEach(d => {
       const btn = document.getElementById(`logic-diff-${d}`);
       if (btn) {
         if (d === this.logicDifficulty) {
-          btn.className = 'px-2.5 py-1 rounded-lg font-bold bg-white text-lavender-800 shadow-2xs';
+          btn.className = 'px-3 py-1 rounded-lg font-bold bg-white text-lavender-800 shadow-2xs';
         } else {
-          btn.className = 'px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white';
+          btn.className = 'px-3 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white';
         }
       }
     });

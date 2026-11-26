@@ -917,21 +917,24 @@
         <div id="game-panel-logic" class="hidden soft-card p-6 rounded-3xl bg-white border border-cream-200">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-4 mb-4">
             <div>
-              <h3 class="font-bold text-lg text-main">Logic Puzzle: Menara Buku Pelajar (+25 SP)</h3>
-              <p class="text-xs text-muted">Pindahkan seluruh tumpukan buku dari Meja A ke Meja C. Aturan: Buku besar
-                tidak boleh di atas buku kecil!</p>
+              <div class="flex items-center gap-2">
+                <h3 class="font-bold text-lg text-main">Logic Puzzle: Menara Buku Pelajar</h3>
+                <span id="logic-diff-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-lavender-100 text-lavender-800">Mudah (3 Buku)</span>
+              </div>
+              <p class="text-xs text-muted mt-0.5">Pindahkan seluruh tumpukan buku dari Meja A ke Meja C. Aturan: Buku besar tidak boleh di atas buku kecil!</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
               <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 text-xs">
                 <button id="logic-diff-easy" onclick="window.brainCornerController.setLogicDifficulty('easy')"
-                  class="px-2.5 py-1 rounded-lg font-bold bg-white shadow-2xs">Mudah (3 Buku)</button>
+                  class="px-3 py-1 rounded-lg font-bold bg-white text-lavender-800 shadow-2xs">Mudah (3)</button>
                 <button id="logic-diff-medium" onclick="window.brainCornerController.setLogicDifficulty('medium')"
-                  class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white">Sedang (4 Buku)</button>
+                  class="px-3 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white">Sedang (4)</button>
                 <button id="logic-diff-hard" onclick="window.brainCornerController.setLogicDifficulty('hard')"
-                  class="px-2.5 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white">Sulit (5 Buku)</button>
+                  class="px-3 py-1 rounded-lg font-semibold text-slate-600 hover:bg-white">Sulit (5)</button>
               </div>
               <div class="flex items-center gap-3 text-xs font-bold pl-2">
                 <span>Langkah: <strong id="logic-moves-count" class="text-lavender-700">0</strong></span>
+                <span class="text-muted">Target: <strong id="logic-target-moves" class="text-sage-700">7</strong></span>
               </div>
               <button onclick="window.brainCornerController.resetLogicPuzzle()"
                 class="btn-secondary text-xs px-3 py-1.5 ml-auto">
@@ -983,7 +986,36 @@
         </div>
 
         <div class="soft-card p-6 rounded-3xl bg-white border border-cream-200">
-          <h3 class="font-heading text-base font-bold text-main mb-4">Statistik Belajar Mingguan</h3>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-heading text-base font-bold text-main">Statistik Belajar Mingguan (Data Riil)</h3>
+              <p class="text-xs text-muted">Grafik otomatis dihitung dari durasi Focus Timer & tugas selesai riil minggu ini.</p>
+            </div>
+            <div id="tracker-chart-summary-badge" class="px-3 py-1 rounded-xl bg-lavender-50 border border-lavender-200 text-xs font-bold text-lavender-800 self-start sm:self-auto">
+              0 Menit Belajar Minggu Ini
+            </div>
+          </div>
+
+          <!-- 4 Real Summary Metric Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+            <div class="p-3 bg-lavender-50/70 rounded-2xl border border-lavender-100">
+              <span class="text-[10px] uppercase font-bold text-lavender-700 tracking-wider">Total Fokus</span>
+              <p id="stat-weekly-minutes" class="text-lg font-black text-main mt-0.5">0 Menit</p>
+            </div>
+            <div class="p-3 bg-sage-50/70 rounded-2xl border border-sage-100">
+              <span class="text-[10px] uppercase font-bold text-sage-700 tracking-wider">Tugas Selesai</span>
+              <p id="stat-weekly-tasks" class="text-lg font-black text-main mt-0.5">0 Tugas</p>
+            </div>
+            <div class="p-3 bg-pink-50/70 rounded-2xl border border-pink-100">
+              <span class="text-[10px] uppercase font-bold text-pink-700 tracking-wider">Sesi Timer</span>
+              <p id="stat-weekly-sessions" class="text-lg font-black text-main mt-0.5">0 Sesi</p>
+            </div>
+            <div class="p-3 bg-butter-50/70 rounded-2xl border border-butter-100">
+              <span class="text-[10px] uppercase font-bold text-amber-700 tracking-wider">Rata-rata/Hari</span>
+              <p id="stat-weekly-average" class="text-lg font-black text-main mt-0.5">0 Mnt/Hari</p>
+            </div>
+          </div>
+
           <div class="w-full h-64">
             <canvas id="tracker-weekly-chart"></canvas>
           </div>
@@ -1051,7 +1083,7 @@
         <div>
           <h2 class="font-heading text-2xl font-bold text-main">My Avatar Creator 🌸</h2>
           <p class="text-xs sm:text-sm text-muted">Kreasikan avatarmu dengan pilihan karakter perempuan atau laki-laki,
-            rambut/hijab, busana, dan aksesori belajar.</p>
+            gaya rambut, busana, dan aksesori belajar.</p>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
@@ -1153,6 +1185,24 @@
               </div>
             </div>
 
+            <!-- Riset Profil & Daftar Ulang Card -->
+            <div class="soft-card p-6 rounded-3xl bg-white border border-pink-200/90 shadow-soft space-y-3">
+              <div class="flex items-center gap-2.5">
+                <span class="text-xl">🔄</span>
+                <div>
+                  <h3 class="font-heading text-base font-bold text-pink-900">Riset Profil & Daftar Ulang</h3>
+                  <p class="text-[11px] text-muted">Mulai perjalanan belajarmu dengan username baru</p>
+                </div>
+              </div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Ingin mengganti username, jenjang pendidikan, motto belajar, atau mereset data akun dari awal? Kamu bisa meriset profil untuk mendaftar ulang kapan saja.
+              </p>
+              <button type="button" onclick="window.settingsController.resetProfileAndReRegister()"
+                class="w-full py-2.5 px-4 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-pink-500 to-rose-400 hover:from-pink-600 hover:to-rose-500 transition-all shadow-xs">
+                🔄 Riset Profil & Daftar Akun Baru
+              </button>
+            </div>
+
             <div class="soft-card p-6 rounded-3xl bg-white border border-cream-200 space-y-3">
               <h3 class="font-heading text-base font-bold text-main">Cadangan Data</h3>
               <p class="text-xs text-muted">Ekspor atau pulihkan datamu sewaktu-waktu.</p>
@@ -1169,11 +1219,7 @@
 
               <button onclick="window.settingsController.resetAllData()"
                 class="w-full text-xs text-amber-700 hover:underline pt-2">
-                Bersihkan Data Akun ke Awal Kosong
-              </button>
-              <button onclick="window.settingsController.resetAllAccountsAndLogout()"
-                class="w-full text-xs text-pink-600 hover:underline pt-1">
-                🔄 Hapus Semua Akun & Daftar Baru
+                Bersihkan Data Belajar ke Awal Kosong
               </button>
             </div>
           </div>
@@ -1288,8 +1334,16 @@
   <div id="auth-modal"
     class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4">
     <div
-      class="bg-white rounded-3xl p-5 sm:p-6 max-w-md w-full shadow-2xl border border-cream-200 max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in duration-200">
-      <div class="text-center mb-4">
+      class="bg-white rounded-3xl p-5 sm:p-7 max-w-md w-full shadow-2xl border border-cream-200 max-h-[90vh] overflow-y-auto relative animate-in fade-in zoom-in duration-200">
+      
+      <!-- Close Button (X) -->
+      <button type="button" onclick="window.app.closeAuthModal()"
+        class="w-8 h-8 rounded-full bg-cream-100 hover:bg-cream-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition-colors text-sm font-bold absolute top-4 right-4 z-10"
+        title="Tutup Menu">
+        ✕
+      </button>
+
+      <div class="text-center mb-4 pr-6">
         <span class="text-3xl mb-1 inline-block">✨</span>
         <h3 class="font-heading text-xl sm:text-2xl font-bold text-main">StudySpace</h3>
         <p class="text-[11px] sm:text-xs text-muted">Ruang Belajar & Produktivitas Pribadimu</p>
